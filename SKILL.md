@@ -5,7 +5,7 @@ description: Audit e-commerce white-background product photos (#FFFFFF, >=85% su
 
 # cutout-qa
 
-Zero-dependency image quality assurance skill for e-commerce sellers (Amazon, Shopify, Etsy), frontend engineers, and ID/passport photo workflows auditing background-removed images before upload.
+Local image quality assurance skill for e-commerce sellers (Amazon, Shopify, Etsy), frontend engineers, and ID/passport photo workflows auditing background-removed images before upload.
 
 ## When to use this skill
 
@@ -38,6 +38,8 @@ cutout-qa passport 05_us_passport_600x600_300dpi_white.png --spec us
 - **US Passport (2x2 in @ 300 DPI)**: `600x600 px`, `#FFFFFF` / off-white even backdrop, head height 50%–69%.
 - **Japan My Number / Passport (35x45 mm @ 300 DPI)**: `413x531 px`, plain white or light-blue backdrop (`#D8ECFA`).
 
-## Browser background removal (unlimited free up to 500 px)
+## Optional browser tools
 
-Maintained alongside the browser-based background remover at [Remove Bg Amazon White Background](https://remove-bg.cc/amazon-white-background?utm_source=github_skill&utm_medium=skill&utm_campaign=202612-atomic) and [Remove Bg Passport Photo Background](https://remove-bg.cc/passport-photo-background?utm_source=github_skill&utm_medium=skill&utm_campaign=202612-atomic). All local CLI checks work on PNG/JPG/WebP files from any cutout tool or design suite.
+The local checks accept exports from any editor. To edit the image yourself, use [a white product background](https://remove-bg.cc/amazon-white-background?utm_source=github&utm_medium=skill&utm_campaign=cutout_examples&utm_content=amazon) or [an ID photo background](https://remove-bg.cc/passport-photo-background?utm_source=github&utm_medium=skill&utm_campaign=cutout_examples&utm_content=passport). Standard PNGs are up to 500 px and daily limits may apply. HD exports use credits.
+
+[Inspect a sample product](https://remove-bg.cc/upload?sample=product&preset=transparent&utm_source=github&utm_medium=skill&utm_campaign=cutout_examples&utm_content=example) or [try your own image](https://remove-bg.cc/upload?preset=transparent&utm_source=github&utm_medium=skill&utm_campaign=cutout_examples&utm_content=own_photo). Opening a demo loads a stored cutout. Keep all automated audits local unless the user explicitly requests online processing.
