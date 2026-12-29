@@ -8,7 +8,13 @@ Local, offline Model Context Protocol (MCP) server wrapping the `cutout-qa` imag
 - `audit_alpha_halo`: Detects dark premultiplied alpha-channel edge halos (`0 < alpha < 255` with Rec.601 luma `< 80`).
 - `audit_passport_300dpi`: Checks 300 DPI pixel minimums (`us`: `600x600 px`; `jp`: `413x531 px`).
 
-## Local Setup (Python >= 3.9 + Pillow only)
+## Local setup
+
+Run `uvx cutout-qa@0.1.6 mcp` or install with `pip install "cutout-qa>=0.1.6"` and run `cutout-qa-mcp`.
+Both commands wait for MCP requests on standard input. Existing clients that pipe requests to
+`uvx cutout-qa` also work with version 0.1.6 or newer.
+
+To run from a source checkout with Python 3.9 or later, use these commands.
 
 ```bash
 pip install pillow
@@ -21,8 +27,8 @@ python3 mcp/server.py
 {
   "mcpServers": {
     "cutout-qa": {
-      "command": "python3",
-      "args": ["/path/to/cutout-qa/mcp/server.py"]
+      "command": "uvx",
+      "args": ["cutout-qa@0.1.6", "mcp"]
     }
   }
 }

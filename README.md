@@ -53,6 +53,13 @@ python3 -m unittest discover -s tests -v
 
 ---
 
+## Local MCP server
+
+Use `uvx cutout-qa@0.1.6 mcp` in your MCP client. If you installed the package with pip,
+you can also run `cutout-qa-mcp`. The server takes local file paths over stdio and
+provides three tools, `audit_amazon_white_bg`, `audit_alpha_halo`, and `audit_passport_300dpi`.
+See the [client configuration](https://github.com/yixiao-lab/cutout-qa/tree/main/mcp) for setup.
+
 ## CLI Usage & Examples
 
 Every command accepts either a **single image file** or a **directory** of `.png`, `.jpg`, `.jpeg`, and `.webp` exports, and returns exit code `0` when all files pass or `1` if any file fails (so you can drop it straight into GitHub Actions or pre-upload shell scripts).

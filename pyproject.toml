@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cutout-qa"
-version = "0.1.5"
-description = "Lightweight Python CLI to audit Amazon #FFFFFF product images, transparent PNG alpha channels, and 300 DPI passport/ID photo backgrounds."
+version = "0.1.6"
+description = "Lightweight Python CLI and local MCP server to audit Amazon #FFFFFF product images, transparent PNG alpha channels, and 300 DPI passport/ID photo backgrounds."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"
@@ -36,6 +36,7 @@ Issues = "https://github.com/yixiao-lab/cutout-qa/issues"
 
 [project.scripts]
 cutout-qa = "cutout_qa.cli:main"
+cutout-qa-mcp = "cutout_qa.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

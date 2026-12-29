@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.yixiao-lab/cutout-qa",
+  "description": "Offline MCP server auditing Amazon #FFFFFF white borders, PNG alpha halos, and 300 DPI passports.",
+  "title": "Cutout QA MCP",
+  "repository": {
+    "url": "https://github.com/yixiao-lab/cutout-qa",
+    "source": "github"
+  },
+  "version": "0.1.6",
+  "websiteUrl": "https://remove-bg.cc/",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "cutout-qa",
+      "version": "0.1.6",
+      "transport": {
+        "type": "stdio"
+      },
+      "runtimeHint": "uvx",
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

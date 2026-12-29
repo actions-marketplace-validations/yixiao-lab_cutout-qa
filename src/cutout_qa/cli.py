@@ -49,6 +49,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    sub.add_parser("mcp", help="Start the local MCP server over stdio.")
+
     p_amz = sub.add_parser("amazon", help="Check Amazon pure-white border, 1600px zoom, and 85%% subject fill.")
     p_amz.add_argument("path", type=Path, help="Image file or folder of PNG/JPG/WebP exports.")
     p_amz.add_argument("--tolerance", type=int, default=0, help="RGB white tolerance (default: 0 for exact #FFFFFF).")
@@ -78,7 +80,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Some directories launch the package name alone with piped stdin.
+    if argv is None and len(sys.argv) == 1 and not sys.stdin.isatty():
+        argv = ["mcp"]
     args = build_parser().parse_args(argv)
+    if args.command == "mcp":
+        from .mcp_server import main as serve
+
+        serve()
+        return 0
 
     if args.command == "stamp-dpi":
         res = stamp_dpi(args.source, args.output, dpi=args.dpi)
