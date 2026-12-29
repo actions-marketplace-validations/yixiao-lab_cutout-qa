@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25527576.svg)](https://doi.org/10.5281/zenodo.25527576) [![PyPI](https://img.shields.io/pypi/v/cutout-qa.svg)](https://pypi.org/project/cutout-qa/) [![Crates.io](https://img.shields.io/crates/v/cutout-qa.svg)](https://crates.io/crates/cutout-qa) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **Disclosure:** I build [remove-bg.cc](https://remove-bg.cc/?utm_source=github&utm_medium=readme&utm_campaign=cutout_qa_202612&utm_content=cutout-qa), an independent online background remover (unrelated to remove.bg). This open-source CLI is a standalone Python utility extracted from our internal e-commerce and ID-photo QA checks—you can run it completely offline on any image from any editor without ever visiting our website.
+> **Disclosure:** I build [remove-bg.cc](https://remove-bg.cc/?utm_source=github&utm_medium=readme&utm_campaign=cutout_examples&utm_content=disclosure), an independent online background remover (unrelated to remove.bg). This open-source CLI is a standalone Python utility extracted from our internal e-commerce and ID-photo QA checks—you can run it completely offline on any image from any editor without ever visiting our website.
 
 `cutout-qa` is a lightweight, Pillow-only Python CLI (`>= 3.9`, **no NumPy or OpenCV required**) that catches the exact pixel-level defects that cause automated rejections on Amazon Seller Central, Shopify storefronts, print kiosks, and government passport/visa portals.
 
@@ -55,10 +55,29 @@ python3 -m unittest discover -s tests -v
 
 ## Local MCP server
 
-Use `uvx cutout-qa@0.1.6 mcp` in your MCP client. If you installed the package with pip,
-you can also run `cutout-qa-mcp`. The server takes local file paths over stdio and
-provides three tools, `audit_amazon_white_bg`, `audit_alpha_halo`, and `audit_passport_300dpi`.
-See the [client configuration](https://github.com/yixiao-lab/cutout-qa/tree/main/mcp) for setup.
+Run `uvx cutout-qa@0.2.0 mcp` in a stdio client. With pip, use `cutout-qa-mcp`. The older `uvx cutout-qa` launch command also works with piped input. All three default tools operate locally, require no key, and include a relevant web link in the report.
+
+| Tool | What it checks | Optional web tool |
+| --- | --- | --- |
+| `audit_amazon_white_bg` | White margins, fill and pixel dimensions | [Create a white background](https://remove-bg.cc/amazon-white-background?utm_source=github&utm_medium=readme&utm_campaign=cutout_examples&utm_content=amazon) |
+| `audit_alpha_halo` | Partly transparent dark edge pixels | [Make a transparent PNG](https://remove-bg.cc/make-background-transparent?utm_source=github&utm_medium=readme&utm_campaign=cutout_examples&utm_content=alpha) |
+| `audit_passport_300dpi` | Pixel dimensions for a selected ID size | [Change a passport background](https://remove-bg.cc/passport-photo-background?utm_source=github&utm_medium=readme&utm_campaign=cutout_examples&utm_content=passport) |
+
+To enable `remove_background`, set `REMOVE_BG_API_KEY` in the local process environment and launch `uvx cutout-qa@0.2.0 mcp --online`. Have the client request permission for **each** file. This optional tool sends the original image and any embedded metadata to Remove Bg. A successful call costs **one HD credit** and saves a sibling `.cutout.png` file. The audits still run locally.
+
+[Client setup and consent](https://github.com/yixiao-lab/cutout-qa/tree/main/mcp) · [Get an API key](https://remove-bg.cc/developers?utm_source=github&utm_medium=readme&utm_campaign=cutout_examples&utm_content=developer)
+
+## Try the checks on three real outputs
+
+[Download the three synthetic inputs and six PNG results](https://huggingface.co/datasets/remove-bg-cc/background-removal-examples). Use the original files to run your own comparison. The following demos load stored examples on Remove Bg.
+
+| Sample | Inspect on a gray background | Open in the editor |
+| --- | --- | --- |
+| Blue vase | Follow the pale rim inside the left handle. | [Product demo](https://remove-bg.cc/upload?sample=product&preset=transparent&utm_source=github&utm_medium=readme&utm_campaign=cutout_examples&utm_content=product) |
+| Portrait | Check the purple patch behind the curls. | [Portrait demo](https://remove-bg.cc/upload?sample=portrait&preset=transparent&utm_source=github&utm_medium=readme&utm_campaign=cutout_examples&utm_content=portrait) |
+| Cat | Look for green pixels between the ear and the shoulder. | [Pet demo](https://remove-bg.cc/upload?sample=pet&preset=transparent&utm_source=github&utm_medium=readme&utm_campaign=cutout_examples&utm_content=pet) |
+
+[Try your own photo](https://remove-bg.cc/upload?preset=transparent&utm_source=github&utm_medium=readme&utm_campaign=cutout_examples&utm_content=own_photo)
 
 ## CLI Usage & Examples
 
@@ -168,7 +187,7 @@ Automated pixel checks catch formatting and background defects reliably, but the
 
 ## Companion Online Workflow & Official References
 
-If you need to generate clean transparent cutouts, swap to Amazon `#FFFFFF` white or passport light-blue backdrops before auditing them locally with `cutout-qa`, you can try our [standalone remove.bg alternative for product and passport cutouts](https://remove-bg.cc/remove-bg-alternative?utm_source=github&utm_medium=readme&utm_campaign=cutout_qa_202612&utm_content=cutout-qa).
+If you need to generate clean transparent cutouts, swap to Amazon `#FFFFFF` white or passport light-blue backdrops before auditing them locally with `cutout-qa`, you can try our [standalone remove.bg alternative for product and passport cutouts](https://remove-bg.cc/remove-bg-alternative?utm_source=github&utm_medium=readme&utm_campaign=cutout_examples&utm_content=alternative).
 
 ### Neutral Official Documentation
 - [Amazon Seller Central — Product Image Requirements (G1881)](https://sellercentral.amazon.com/help/hub/reference/external/G1881)

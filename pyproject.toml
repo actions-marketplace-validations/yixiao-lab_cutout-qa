@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cutout-qa"
-version = "0.1.6"
+version = "0.2.0"
 description = "Lightweight Python CLI and local MCP server to audit Amazon #FFFFFF product images, transparent PNG alpha channels, and 300 DPI passport/ID photo backgrounds."
 readme = "README.md"
 license = { text = "MIT" }
@@ -30,7 +30,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://remove-bg.cc"
+Homepage = "https://remove-bg.cc/?utm_source=pypi&utm_medium=referral&utm_campaign=cutout_examples&utm_content=homepage"
 Repository = "https://github.com/yixiao-lab/cutout-qa"
 Issues = "https://github.com/yixiao-lab/cutout-qa/issues"
 

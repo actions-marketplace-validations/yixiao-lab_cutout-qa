@@ -49,7 +49,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("mcp", help="Start the local MCP server over stdio.")
+    p_mcp = sub.add_parser("mcp", help="Start the local MCP server over stdio.")
+    p_mcp.add_argument("--online", action="store_true", help="Offer optional HD removal at remove-bg.cc (1 credit per approved image).")
 
     p_amz = sub.add_parser("amazon", help="Check Amazon pure-white border, 1600px zoom, and 85%% subject fill.")
     p_amz.add_argument("path", type=Path, help="Image file or folder of PNG/JPG/WebP exports.")
@@ -85,9 +86,9 @@ def main(argv: list[str] | None = None) -> int:
         argv = ["mcp"]
     args = build_parser().parse_args(argv)
     if args.command == "mcp":
-        from .mcp_server import main as serve
+        from .mcp_server import serve
 
-        serve()
+        serve(online=args.online)
         return 0
 
     if args.command == "stamp-dpi":

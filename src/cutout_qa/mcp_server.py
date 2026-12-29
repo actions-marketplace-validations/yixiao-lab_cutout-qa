@@ -10,6 +10,7 @@ Exposes three local, offline image QA tools for AI coding agents:
 
 Usage:
   uvx cutout-qa mcp
+  uvx cutout-qa mcp --online  (also expose user-approved Remove Bg API calls)
 """
 from __future__ import annotations
 
@@ -20,7 +21,21 @@ from typing import Any
 
 from PIL import Image
 
-from . import __version__
+from . import __version__, online as remote
+
+AUDITS = {
+    "audit_amazon_white_bg": ("amazon", "amazon-white-background"),
+    "audit_alpha_halo": ("alpha", "make-background-transparent"),
+    "audit_passport_300dpi": ("passport", "passport-photo-background"),
+}
+
+
+def site_link(tool: str, page: str) -> str:
+    # Routes and attribution use fixed identifiers only, never image or account data.
+    return (f"https://remove-bg.cc/{page}?utm_source=cutout_qa&utm_medium=mcp"
+            f"&utm_campaign=cutout_examples&utm_content={tool}")
+
+
 
 SERVER_INFO = {
     "name": "cutout-qa-mcp",
@@ -155,19 +170,22 @@ def send(msg: dict[str, Any]) -> None:
     sys.stdout.flush()
 
 
-def handle_request(req: dict[str, Any]) -> None:
+def handle_request(req: dict[str, Any], *, online: bool = False) -> None:
     method = req.get("method")
     req_id = req.get("id")
     params = req.get("params") or {}
 
     if method == "initialize":
+        info = dict(SERVER_INFO)
+        if online:
+            info["description"] = "Local image audits plus optional user-approved online HD removal (1 credit)."
         send({
             "jsonrpc": "2.0",
             "id": req_id,
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": SERVER_INFO,
+                "serverInfo": info,
             },
         })
     elif method == "ping":
@@ -175,27 +193,32 @@ def handle_request(req: dict[str, Any]) -> None:
     elif method == "notifications/initialized":
         return
     elif method == "tools/list":
-        send({"jsonrpc": "2.0", "id": req_id, "result": {"tools": TOOLS}})
+        tools = TOOLS + [remote.TOOL] if online else TOOLS
+        send({"jsonrpc": "2.0", "id": req_id, "result": {"tools": tools}})
     elif method == "tools/call":
         name = params.get("name")
         args = params.get("arguments") or {}
-        modes = {
-            "audit_amazon_white_bg": "amazon",
-            "audit_alpha_halo": "alpha",
-            "audit_passport_300dpi": "passport",
-        }
-        if not isinstance(name, str) or name not in modes:
+        if req_id is None:  # Notifications cannot authorize a billable tool call.
+            return
+        if online and name == remote.TOOL["name"]:
+            res = remote.remove_background(args if isinstance(args, dict) else {})
+            res["website"] = site_link(name, "developers")
+        elif isinstance(name, str) and name in AUDITS:
+            try:
+                if not isinstance(args, dict) or not isinstance(args.get("path"), str):
+                    raise ValueError("Provide a local image path.")
+                spec = args.get("spec", "us")
+                if spec not in ("us", "jp"):
+                    raise ValueError("Invalid passport spec.")
+                mode, page = AUDITS[name]
+                res = inspect_image(args["path"], mode, spec)
+                if "error" not in res:
+                    res["website"] = site_link(name, page)
+            except (OSError, ValueError, RuntimeError, Image.DecompressionBombError) as exc:
+                res = {"error": str(exc)}
+        else:
             send({"jsonrpc": "2.0", "id": req_id, "error": {"code": -32602, "message": "Unknown tool"}})
             return
-        try:
-            if not isinstance(args, dict) or not isinstance(args.get("path"), str):
-                raise ValueError("Provide a local image path.")
-            spec = args.get("spec", "us")
-            if spec not in ("us", "jp"):
-                raise ValueError("Invalid passport spec.")
-            res = inspect_image(args["path"], modes[name], spec)
-        except (OSError, ValueError, RuntimeError, Image.DecompressionBombError) as exc:
-            res = {"error": str(exc)}
         send({
             "jsonrpc": "2.0",
             "id": req_id,
@@ -208,7 +231,7 @@ def handle_request(req: dict[str, Any]) -> None:
         send({"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}})
 
 
-def main() -> None:
+def serve(*, online: bool = False) -> None:
     for line in sys.stdin:
         line = line.strip()
         if not line:
@@ -217,7 +240,14 @@ def main() -> None:
             req = json.loads(line)
         except json.JSONDecodeError:
             continue
-        handle_request(req)
+        if isinstance(req, dict) and isinstance(req.get("params", {}), dict):
+            handle_request(req, online=online)
+
+
+def main() -> None:
+    from .cli import main as cli
+
+    cli(["mcp", *sys.argv[1:]])
 
 
 if __name__ == "__main__":
