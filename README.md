@@ -55,6 +55,15 @@ python3 -m unittest discover -s tests -v
 
 ## Local MCP server
 
+**Dark edges around a product on a white background?** Ask your agent to run
+`audit_alpha_halo` on your PNG locally. If it flags a fringe, you can try a
+fresh cutout from the original photo and run the same check again.
+
+[Set up the optional Remove Bg tool](https://remove-bg.cc/mcp?utm_source=github&utm_medium=readme&utm_campaign=cutout_mcp_readme_v1).
+Local checks need no key. Online removal requires an API key and your approval
+for each upload. The original file and its metadata go to Remove Bg.
+Each successful image uses one HD credit.
+
 Run `uvx cutout-qa@0.2.0 mcp` in a stdio client. With pip, use `cutout-qa-mcp`. The older `uvx cutout-qa` launch command also works with piped input. All three default tools operate locally, require no key, and include a relevant web link in the report.
 
 | Tool | What it checks | Optional web tool |
